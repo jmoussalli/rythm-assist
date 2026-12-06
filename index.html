@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta ="UTF-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rythme Guitare - Prototype</title>
+  <title>RythmAssist</title>
   <style>
     :root {
       --bg: #121212;
@@ -12,6 +12,7 @@
       --primary: #ff9800;
       --accent: #ef5350;
       --muted-color: #29b6f6;
+      --up-color: #81c784;
       --text: #f5f5f5;
       --text-dim: #9e9e9e;
     }
@@ -31,8 +32,8 @@
     }
 
     h1 {
-      font-size: 1.25rem;
-      margin: 0 0 16px 0;
+      font-size: 1.15rem;
+      margin: 0 0 14px 0;
       color: var(--text-dim);
       font-weight: 500;
     }
@@ -42,28 +43,28 @@
       max-width: 480px;
       background: var(--surface);
       border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
 
-    /* BPM Controls */
-    .bpm-header {
+    /* BPM, Swing, Speed Trainer & Décompte */
+    .control-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .bpm-display {
-      font-size: 2.5rem;
+      font-size: 2.3rem;
       font-weight: 700;
       color: var(--primary);
       font-variant-numeric: tabular-nums;
     }
 
-    .bpm-unit {
-      font-size: 1rem;
+    .unit {
+      font-size: 0.95rem;
       color: var(--text-dim);
       margin-left: 4px;
     }
@@ -78,8 +79,8 @@
       color: var(--text);
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 1.1rem;
+      padding: 9px 13px;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -90,10 +91,147 @@
       width: 100%;
       accent-color: var(--primary);
       height: 8px;
-      margin: 8px 0 4px 0;
+      margin: 6px 0 4px 0;
     }
 
-    /* Presets */
+    .divider {
+      height: 1px;
+      background: #2f2f2f;
+      margin: 12px 0;
+    }
+
+    .option-label {
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .swing-value {
+      font-size: 0.9rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .option-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-sub {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .option-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      display: none;
+    }
+
+    .status-badge.visible {
+      display: inline-block;
+    }
+
+    .status-badge.counting {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #3a3a3a;
+      transition: 0.2s;
+      border-radius: 26px;
+    }
+
+    .slider-switch:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider-switch {
+      background-color: var(--primary);
+    }
+
+    .switch input:checked + .slider-switch:before {
+      transform: translateX(20px);
+    }
+
+    /* Mode Switch (8 vs 16) */
+    .mode-switch {
+      display: flex;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--text-dim);
+      border: none;
+      border-radius: 9px;
+      padding: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #000;
+    }
+
+    /* Presets & Saved Patterns */
+    .section-title {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
     .presets {
       display: flex;
       gap: 8px;
@@ -106,8 +244,8 @@
       color: var(--text);
       border: 1px solid #383838;
       border-radius: 20px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 7px 13px;
+      font-size: 0.82rem;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -119,18 +257,119 @@
       font-weight: 600;
     }
 
-    /* Rhythm Grid (8 croches = 1 mesure 4/4) */
-    .grid-label {
+    .save-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .save-input {
+      flex: 1;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid #383838;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .save-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .saved-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid #444;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .saved-chip.active {
+      border-color: var(--primary);
+      background: rgba(255, 152, 0, 0.16);
+    }
+
+    .saved-load-btn {
+      background: transparent;
+      color: var(--text);
+      border: none;
+      padding: 6px 8px 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .saved-chip.active .saved-load-btn {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .saved-meta {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-left: 4px;
+    }
+
+    .saved-del-btn {
+      background: transparent;
+      color: var(--text-dim);
+      border: none;
+      border-left: 1px solid #3d3d3d;
+      padding: 6px 9px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .saved-del-btn:active {
+      color: var(--accent);
+    }
+
+    .empty-saved {
       font-size: 0.8rem;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    /* Rhythm Grid */
+    .grid-label {
+      font-size: 0.82rem;
       color: var(--text-dim);
       margin-bottom: 10px;
       text-align: center;
+      min-height: 1.2em;
+    }
+
+    .grid-label.counting {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.95rem;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .step {
@@ -139,36 +378,44 @@
       align-items: center;
       justify-content: center;
       background: var(--surface-alt);
-      border-radius: 10px;
-      padding: 10px 2px;
+      border-radius: 9px;
+      padding: 8px 2px;
       cursor: pointer;
       border: 2px solid transparent;
       transition: transform 0.05s, background-color 0.05s;
       user-select: none;
     }
 
+    .step.on-beat {
+      background: #303030;
+    }
+
     .step-count {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-dim);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       font-weight: 600;
     }
 
+    .step.on-beat .step-count {
+      color: #e0e0e0;
+    }
+
     .step-symbol {
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       font-weight: 700;
-      height: 28px;
-      line-height: 28px;
+      height: 26px;
+      line-height: 26px;
     }
 
     .step[data-type="down"] .step-symbol { color: var(--primary); }
-    .step[data-type="up"] .step-symbol { color: #81c784; }
+    .step[data-type="up"] .step-symbol { color: var(--up-color); }
     .step[data-type="muted"] .step-symbol { color: var(--muted-color); }
     .step[data-type="rest"] .step-symbol { color: #555; }
 
     .step.playing {
       border-color: #fff;
-      background: #3a3a3a;
+      background: #424242;
       transform: scale(1.06);
     }
 
@@ -190,8 +437,8 @@
       color: #000;
       border: none;
       border-radius: 14px;
-      padding: 18px;
-      font-size: 1.2rem;
+      padding: 16px;
+      font-size: 1.15rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -207,7 +454,7 @@
       color: var(--text);
       border: 2px solid #383838;
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
@@ -219,8 +466,8 @@
     }
 
     .legend {
-      margin-top: 14px;
-      font-size: 0.8rem;
+      margin-top: 12px;
+      font-size: 0.78rem;
       color: var(--text-dim);
       display: flex;
       gap: 14px;
@@ -231,14 +478,14 @@
 </head>
 <body>
 
-  <h1>Assistant Rythmique Guitare (4/4 - Croches)</h1>
+  <h1>RythmAssist (4/4)</h1>
 
-  <!-- Carte Tempo -->
+  <!-- Carte Tempo, Swing, Speed Trainer & Décompte -->
   <div class="card">
-    <div class="bpm-header">
+    <div class="control-header">
       <div>
         <span id="bpmValue" class="bpm-display">90</span>
-        <span class="bpm-unit">BPM</span>
+        <span class="unit">BPM</span>
       </div>
       <div class="bpm-buttons">
         <button class="btn-small" id="bpmMinus">−5</button>
@@ -246,20 +493,75 @@
       </div>
     </div>
     <input type="range" id="bpmSlider" min="40" max="200" value="90" />
+
+    <div class="divider"></div>
+
+    <div class="control-header">
+      <span class="option-label">Swing</span>
+      <span id="swingValue" class="swing-value">50% (Binaire)</span>
+    </div>
+    <input type="range" id="swingSlider" min="50" max="75" value="50" />
+
+    <div class="divider"></div>
+
+    <div class="option-row">
+      <div class="option-info">
+        <span class="option-label">Speed Trainer</span>
+        <span class="option-sub">+5 BPM toutes les 4 mesures</span>
+      </div>
+      <div class="option-right">
+        <span id="trainerBadge" class="status-badge">Mesure 1/4</span>
+        <label class="switch">
+          <input type="checkbox" id="speedTrainerToggle" />
+          <span class="slider-switch"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="option-row">
+      <div class="option-info">
+        <span class="option-label">Décompte</span>
+        <span class="option-sub">4 clics (1-2-3-4) avant de démarrer</span>
+      </div>
+      <div class="option-right">
+        <span id="countInBadge" class="status-badge">1 - 2 - 3 - 4</span>
+        <label class="switch">
+          <input type="checkbox" id="countInToggle" checked />
+          <span class="slider-switch"></span>
+        </label>
+      </div>
+    </div>
   </div>
 
-  <!-- Carte Préréglages -->
+  <!-- Carte Subdivision, Préréglages & Mes Motifs -->
   <div class="card">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="mode8Btn">8 pas (Croches)</button>
+      <button class="mode-btn" id="mode16Btn">16 pas (Doubles)</button>
+    </div>
+
+    <div class="section-title">Préréglages</div>
     <div class="presets" id="presetsContainer"></div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">Mes motifs sauvegardés</div>
+    <div class="save-row">
+      <input type="text" id="patternNameInput" class="save-input" placeholder="Nom du motif (ex. Reggae 85)" maxlength="32" />
+      <button id="savePatternBtn" class="btn-save">Enregistrer</button>
+    </div>
+    <div id="savedList" class="saved-list"></div>
   </div>
 
   <!-- Carte Grille Rythmique -->
   <div class="card">
-    <div class="grid-label">Touchez une case pour changer le coup</div>
+    <div id="gridLabel" class="grid-label">Touchez une case pour changer le coup</div>
     <div class="grid" id="rhythmGrid"></div>
     <div class="legend">
       <span><b style="color:var(--primary)">↓</b> Aller</span>
-      <span><b style="color:#81c784">↑</b> Retour</span>
+      <span><b style="color:var(--up-color)">↑</b> Retour</span>
       <span><b style="color:var(--muted-color)">X</b> Étouffé</span>
       <span><b style="color:#777">—</b> Silence</span>
     </div>
@@ -273,11 +575,13 @@
 
   <script>
     // --- Configuration & État ---
-    const COUNTS = ['1', '&', '2', '&', '3', '&', '4', '&'];
+    const STORAGE_KEY = 'rythmassist_custom_patterns_v1';
+    const COUNTS_8  = ['1', '&', '2', '&', '3', '&', '4', '&'];
+    const COUNTS_16 = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
     const TYPES = ['down', 'up', 'muted', 'rest'];
     const SYMBOLS = { down: '↓', up: '↑', muted: 'X', rest: '—' };
 
-    const PRESETS = {
+    const PRESETS_8 = {
       'Feu de camp': ['down', 'rest', 'down', 'up', 'rest', 'up', 'down', 'up'],
       'Pop / Rock':  ['down', 'rest', 'down', 'up', 'down', 'rest', 'down', 'up'],
       'Skank':       ['rest', 'up', 'rest', 'up', 'rest', 'up', 'rest', 'up'],
@@ -285,17 +589,163 @@
       'Métronome':   ['down', 'rest', 'down', 'rest', 'down', 'rest', 'down', 'rest']
     };
 
-    let pattern = [...PRESETS['Feu de camp']];
+    const PRESETS_16 = {
+      'Funk 16': [
+        'down', 'rest', 'muted', 'up', 'muted', 'rest', 'down', 'up',
+        'rest', 'up', 'muted', 'rest', 'down', 'rest', 'muted', 'up'
+      ],
+      'Groove étouffé': [
+        'down', 'up', 'muted', 'up', 'down', 'up', 'muted', 'up',
+        'down', 'up', 'muted', 'up', 'down', 'up', 'muted', 'up'
+      ],
+      'Ballade 16': [
+        'down', 'rest', 'rest', 'rest', 'down', 'rest', 'down', 'up',
+        'down', 'rest', 'rest', 'up', 'down', 'rest', 'down', 'up'
+      ],
+      'Métronome 16': [
+        'down', 'rest', 'rest', 'rest', 'down', 'rest', 'rest', 'rest',
+        'down', 'rest', 'rest', 'rest', 'down', 'rest', 'rest', 'rest'
+      ]
+    };
+
+    const SPEED_STEP = 5;
+    const BARS_PER_STEP = 4;
+    const DEFAULT_GRID_LABEL = 'Touchez une case pour changer le coup';
+
+    let stepsPerBar = 8;
+    let pattern = [...PRESETS_8['Feu de camp']];
     let bpm = 90;
+    let swing = 50;
     let isPlaying = false;
+    let speedTrainerEnabled = false;
+    let barsPlayed = 0;
+
+    let countInEnabled = true;
+    let isCountingIn = false;
+    let countInBeat = 0;
+
+    let savedPatterns = [];
+    let activeSavedId = null;
+
+    // --- Stockage Local (localStorage) ---
+    function loadSavedPatterns() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        savedPatterns = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        savedPatterns = [];
+      }
+    }
+
+    function persistSavedPatterns() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedPatterns));
+      } catch (e) {
+        alert('Impossible de sauvegarder localement (stockage bloqué par le navigateur).');
+      }
+    }
+
+    function saveCurrentPattern() {
+      const nameInput = document.getElementById('patternNameInput');
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.focus();
+        return;
+      }
+
+      const existingIndex = savedPatterns.findIndex(
+        p => p.name.toLowerCase() === name.toLowerCase()
+      );
+
+      const entry = {
+        id: existingIndex >= 0 ? savedPatterns[existingIndex].id : Date.now().toString(),
+        name,
+        stepsPerBar,
+        pattern: [...pattern],
+        bpm,
+        swing
+      };
+
+      if (existingIndex >= 0) {
+        savedPatterns[existingIndex] = entry;
+      } else {
+        savedPatterns.unshift(entry);
+      }
+
+      activeSavedId = entry.id;
+      persistSavedPatterns();
+      nameInput.value = '';
+      clearActivePreset();
+      renderSavedPatterns();
+    }
+
+    function loadCustomPattern(entry) {
+      if (stepsPerBar !== entry.stepsPerBar) {
+        stepsPerBar = entry.stepsPerBar;
+        currentStep = 0;
+        document.getElementById('mode8Btn').classList.toggle('active', stepsPerBar === 8);
+        document.getElementById('mode16Btn').classList.toggle('active', stepsPerBar === 16);
+        renderPresets();
+      }
+      pattern = [...entry.pattern];
+      updateBpm(entry.bpm);
+      updateSwing(entry.swing);
+      activeSavedId = entry.id;
+      clearActivePreset();
+      renderGrid();
+      renderSavedPatterns();
+    }
+
+    function deleteCustomPattern(id) {
+      savedPatterns = savedPatterns.filter(p => p.id !== id);
+      if (activeSavedId === id) activeSavedId = null;
+      persistSavedPatterns();
+      renderSavedPatterns();
+    }
+
+    function renderSavedPatterns() {
+      const listEl = document.getElementById('savedList');
+      listEl.innerHTML = '';
+
+      if (savedPatterns.length === 0) {
+        listEl.innerHTML = '<div class="empty-saved">Aucun motif enregistré pour le moment.</div>';
+        return;
+      }
+
+      savedPatterns.forEach(entry => {
+        const chip = document.createElement('div');
+        chip.className = 'saved-chip' + (entry.id === activeSavedId ? ' active' : '');
+
+        const loadBtn = document.createElement('button');
+        loadBtn.className = 'saved-load-btn';
+        loadBtn.innerHTML = `${escapeHtml(entry.name)}<span class="saved-meta">${entry.stepsPerBar}p · ${entry.bpm}</span>`;
+        loadBtn.addEventListener('click', () => loadCustomPattern(entry));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'saved-del-btn';
+        delBtn.title = 'Supprimer';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => deleteCustomPattern(entry.id));
+
+        chip.appendChild(loadBtn);
+        chip.appendChild(delBtn);
+        listEl.appendChild(chip);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
 
     // --- Moteur Web Audio API (Lookahead Scheduler) ---
     let audioCtx = null;
     let currentStep = 0;
     let nextNoteTime = 0.0;
     let timerID = null;
-    const lookahead = 25.0;        // Vérification toutes les 25 ms
-    const scheduleAheadTime = 0.1; // Planification 100 ms à l'avance
+    const lookahead = 25.0;
+    const scheduleAheadTime = 0.1;
 
     function initAudio() {
       if (!audioCtx) {
@@ -307,13 +757,31 @@
       }
     }
 
-    // Synthèse sonore sans fichier externe
+    function playCountInSound(beatIndex, time) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      const freq = beatIndex === 0 ? 1400 : 1050;
+      const vol = beatIndex === 0 ? 0.8 : 0.55;
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, time);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.7, time + 0.03);
+
+      gain.gain.setValueAtTime(vol, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.045);
+    }
+
     function playSound(type, stepIndex, time) {
       if (type === 'rest') return;
 
       if (type === 'muted') {
-        // Bruit blanc filtré très court pour imiter un coup étouffé ("chk")
-        const bufferSize = audioCtx.sampleRate * 0.04;
+        const bufferSize = audioCtx.sampleRate * 0.035;
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
@@ -328,7 +796,7 @@
 
         const gain = audioCtx.createGain();
         gain.gain.setValueAtTime(0.45, time);
-        gain.gain.exponentialRampToValueAtTime(0.01, time + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.01, time + 0.035);
 
         noise.connect(filter);
         filter.connect(gain);
@@ -337,17 +805,16 @@
         return;
       }
 
-      // Oscillateur percussif pour Aller (down) et Retour (up)
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
 
       let freq = 600;
       let vol = 0.5;
       if (stepIndex === 0 && type === 'down') {
-        freq = 1000; // Accent sur le temps 1
+        freq = 1000;
         vol = 0.8;
       } else if (type === 'up') {
-        freq = 820;  // Son plus léger pour le retour
+        freq = 820;
         vol = 0.35;
       }
 
@@ -356,7 +823,7 @@
       osc.frequency.exponentialRampToValueAtTime(freq * 0.5, time + 0.05);
 
       gain.gain.setValueAtTime(vol, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
 
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -365,26 +832,79 @@
     }
 
     function nextNote() {
-      const secondsPerEighth = (60.0 / bpm) / 2.0; // 1 case = 1 croche
-      nextNoteTime += secondsPerEighth;
-      currentStep = (currentStep + 1) % 8;
+      const stepsPerBeat = stepsPerBar / 4;
+      const baseStepDuration = (60.0 / bpm) / stepsPerBeat;
+      const pairDuration = baseStepDuration * 2;
+
+      const swingRatio = swing / 100.0;
+      const stepDuration = (currentStep % 2 === 0)
+        ? pairDuration * swingRatio
+        : pairDuration * (1.0 - swingRatio);
+
+      nextNoteTime += stepDuration;
+      currentStep = (currentStep + 1) % stepsPerBar;
+
+      if (currentStep === 0 && speedTrainerEnabled) {
+        barsPlayed++;
+        if (barsPlayed >= BARS_PER_STEP) {
+          barsPlayed = 0;
+          bpm = Math.min(200, bpm + SPEED_STEP);
+        }
+      }
+    }
+
+    function scheduleCountIn(beatNumber, time) {
+      playCountInSound(beatNumber, time);
+
+      const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        if (!isPlaying) return;
+        const displayBeat = beatNumber + 1;
+        countInBadgeEl.classList.add('visible', 'counting');
+        countInBadgeEl.textContent = `Décompte : ${displayBeat}`;
+        gridLabelEl.classList.add('counting');
+        gridLabelEl.textContent = `Décompte : ${displayBeat} / 4`;
+      }, delayMs);
     }
 
     function scheduleNote(stepNumber, time) {
       playSound(pattern[stepNumber], stepNumber, time);
 
-      // Synchronisation visuelle calée sur l'horloge audio
+      const bpmForUi = bpm;
+      const barForUi = barsPlayed + 1;
+
       const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
       setTimeout(() => {
         if (!isPlaying) return;
+        if (stepNumber === 0) {
+          countInBadgeEl.classList.remove('visible', 'counting');
+          gridLabelEl.classList.remove('counting');
+          gridLabelEl.textContent = DEFAULT_GRID_LABEL;
+          bpmValueEl.textContent = bpmForUi;
+          bpmSliderEl.value = bpmForUi;
+          if (speedTrainerEnabled) {
+            trainerBadgeEl.textContent = `Mesure ${barForUi}/${BARS_PER_STEP}`;
+          }
+        }
         highlightStep(stepNumber);
       }, delayMs);
     }
 
     function scheduler() {
       while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
-        scheduleNote(currentStep, nextNoteTime);
-        nextNote();
+        if (isCountingIn) {
+          scheduleCountIn(countInBeat, nextNoteTime);
+          nextNoteTime += (60.0 / bpm);
+          countInBeat++;
+          if (countInBeat >= 4) {
+            isCountingIn = false;
+            currentStep = 0;
+            barsPlayed = 0;
+          }
+        } else {
+          scheduleNote(currentStep, nextNoteTime);
+          nextNote();
+        }
       }
     }
 
@@ -395,22 +915,64 @@
 
       if (isPlaying) {
         currentStep = 0;
+        barsPlayed = 0;
+        isCountingIn = countInEnabled;
+        countInBeat = 0;
         nextNoteTime = audioCtx.currentTime + 0.05;
         timerID = setInterval(scheduler, lookahead);
         btn.textContent = '■ Stop';
         btn.classList.add('running');
+        updateTrainerBadge();
       } else {
         clearInterval(timerID);
+        isCountingIn = false;
         clearHighlights();
+        barsPlayed = 0;
+        countInBadgeEl.classList.remove('visible', 'counting');
+        gridLabelEl.classList.remove('counting');
+        gridLabelEl.textContent = DEFAULT_GRID_LABEL;
         btn.textContent = '▶ Démarrer';
         btn.classList.remove('running');
+        updateTrainerBadge();
       }
+    }
+
+    // --- Changement de subdivision (8 <-> 16) ---
+    function setMode(newSteps) {
+      if (stepsPerBar === newSteps) return;
+
+      if (newSteps === 16) {
+        const expanded = [];
+        pattern.forEach(p => { expanded.push(p, 'rest'); });
+        pattern = expanded;
+      } else {
+        pattern = pattern.filter((_, idx) => idx % 2 === 0);
+      }
+
+      stepsPerBar = newSteps;
+      currentStep = currentStep % stepsPerBar;
+      activeSavedId = null;
+
+      document.getElementById('mode8Btn').classList.toggle('active', newSteps === 8);
+      document.getElementById('mode16Btn').classList.toggle('active', newSteps === 16);
+
+      renderPresets();
+      clearActivePreset();
+      renderSavedPatterns();
+      renderGrid();
     }
 
     // --- Interface Utilisateur ---
     const gridEl = document.getElementById('rhythmGrid');
+    const gridLabelEl = document.getElementById('gridLabel');
     const bpmValueEl = document.getElementById('bpmValue');
     const bpmSliderEl = document.getElementById('bpmSlider');
+    const swingValueEl = document.getElementById('swingValue');
+    const swingSliderEl = document.getElementById('swingSlider');
+    const trainerToggleEl = document.getElementById('speedTrainerToggle');
+    const trainerBadgeEl = document.getElementById('trainerBadge');
+    const countInToggleEl = document.getElementById('countInToggle');
+    const countInBadgeEl = document.getElementById('countInBadge');
 
     function updateBpm(newBpm) {
       bpm = Math.min(200, Math.max(40, Math.round(newBpm)));
@@ -418,22 +980,47 @@
       bpmSliderEl.value = bpm;
     }
 
+    function updateSwing(newSwing) {
+      swing = Math.min(75, Math.max(50, Math.round(newSwing)));
+      swingSliderEl.value = swing;
+      let desc = '';
+      if (swing === 50) desc = ' (Binaire)';
+      else if (swing >= 65 && swing <= 68) desc = ' (Ternaire)';
+      else if (swing > 68) desc = ' (Lourd)';
+      swingValueEl.textContent = `${swing}%${desc}`;
+    }
+
+    function updateTrainerBadge() {
+      trainerBadgeEl.classList.toggle('visible', speedTrainerEnabled);
+      trainerBadgeEl.textContent = isPlaying
+        ? `Mesure ${barsPlayed + 1}/${BARS_PER_STEP}`
+        : `Prêt (0/${BARS_PER_STEP})`;
+    }
+
     function renderGrid() {
       gridEl.innerHTML = '';
+      const counts = stepsPerBar === 8 ? COUNTS_8 : COUNTS_16;
+      const beatInterval = stepsPerBar / 4;
+
       pattern.forEach((type, index) => {
         const div = document.createElement('div');
-        div.className = 'step' + (index === 0 ? ' beat-one' : '');
+        const isOnBeat = index % beatInterval === 0;
+        div.className = 'step'
+          + (index === 0 ? ' beat-one' : '')
+          + (isOnBeat ? ' on-beat' : '');
         div.dataset.type = type;
         div.dataset.index = index;
         div.innerHTML = `
-          <span class="step-count">${COUNTS[index]}</span>
+          <span class="step-count">${counts[index]}</span>
           <span class="step-symbol">${SYMBOLS[type]}</span>
         `;
         div.addEventListener('click', () => {
           const nextIdx = (TYPES.indexOf(pattern[index]) + 1) % TYPES.length;
           pattern[index] = TYPES[nextIdx];
+          activeSavedId = null;
           renderGrid();
           clearActivePreset();
+          renderSavedPatterns();
         });
         gridEl.appendChild(div);
       });
@@ -450,13 +1037,18 @@
 
     function renderPresets() {
       const container = document.getElementById('presetsContainer');
-      Object.keys(PRESETS).forEach((name, idx) => {
+      container.innerHTML = '';
+      const currentPresets = stepsPerBar === 8 ? PRESETS_8 : PRESETS_16;
+
+      Object.keys(currentPresets).forEach((name, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'preset-btn' + (idx === 0 ? ' active' : '');
+        btn.className = 'preset-btn' + (idx === 0 && !activeSavedId ? ' active' : '');
         btn.textContent = name;
         btn.addEventListener('click', () => {
-          pattern = [...PRESETS[name]];
+          pattern = [...currentPresets[name]];
+          activeSavedId = null;
           renderGrid();
+          renderSavedPatterns();
           document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
         });
@@ -483,8 +1075,7 @@
         for (let i = 1; i < tapTimes.length; i++) {
           sum += tapTimes[i] - tapTimes[i - 1];
         }
-        const avgMs = sum / (tapTimes.length - 1);
-        updateBpm(60000 / avgMs);
+        updateBpm(60000 / (sum / (tapTimes.length - 1)));
       }
     });
 
@@ -493,9 +1084,29 @@
     bpmSliderEl.addEventListener('input', (e) => updateBpm(e.target.value));
     document.getElementById('bpmMinus').addEventListener('click', () => updateBpm(bpm - 5));
     document.getElementById('bpmPlus').addEventListener('click', () => updateBpm(bpm + 5));
+    swingSliderEl.addEventListener('input', (e) => updateSwing(e.target.value));
+    document.getElementById('mode8Btn').addEventListener('click', () => setMode(8));
+    document.getElementById('mode16Btn').addEventListener('click', () => setMode(16));
+
+    document.getElementById('savePatternBtn').addEventListener('click', saveCurrentPattern);
+    document.getElementById('patternNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveCurrentPattern();
+    });
+
+    trainerToggleEl.addEventListener('change', (e) => {
+      speedTrainerEnabled = e.target.checked;
+      barsPlayed = 0;
+      updateTrainerBadge();
+    });
+
+    countInToggleEl.addEventListener('change', (e) => {
+      countInEnabled = e.target.checked;
+    });
 
     // Initialisation
+    loadSavedPatterns();
     renderPresets();
+    renderSavedPatterns();
     renderGrid();
   </script>
 </body>
