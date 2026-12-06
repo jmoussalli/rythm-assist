@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RythmAssist</title>
+  <meta name="theme-color" content="#121212" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RythmAssist" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       --bg: #121212;
@@ -584,6 +591,7 @@
     const PRESETS_8 = {
       'Feu de camp': ['down', 'rest', 'down', 'up', 'rest', 'up', 'down', 'up'],
       'Pop / Rock':  ['down', 'rest', 'down', 'up', 'down', 'rest', 'down', 'up'],
+      'Funk':        ['down', 'up', 'muted', 'up', 'muted', 'rest', 'down', 'up'],
       'Skank':       ['rest', 'up', 'rest', 'up', 'rest', 'up', 'rest', 'up'],
       'Percussif':   ['down', 'rest', 'muted', 'up', 'rest', 'up', 'muted', 'up'],
       'Métronome':   ['down', 'rest', 'down', 'rest', 'down', 'rest', 'down', 'rest']
@@ -1108,6 +1116,15 @@
     renderPresets();
     renderSavedPatterns();
     renderGrid();
+
+    // Enregistrement du Service Worker (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Échec de l’enregistrement du Service Worker :', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
