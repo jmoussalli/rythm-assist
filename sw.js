@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rythmassist-v2';
+const CACHE_NAME = 'rythmassist-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
